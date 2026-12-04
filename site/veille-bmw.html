@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L’électronique embarquée de la BMW S 1000 R | Veille · Maxime Richin</title>
+    <script>
+        try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+    <meta name="description" content="Veille technologique : centrale inertielle à six axes, antipatinage, ABS sur l’angle, ride-by-wire et bus CAN de la BMW S 1000 R.">
+    <meta name="author" content="Maxime Richin">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://portfolio-richin.netlify.app/veille-bmw.html">
+    <meta name="theme-color" content="#07070b">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="L’électronique embarquée de la BMW S 1000 R | Veille technologique">
+    <meta property="og:description" content="Veille technologique : centrale inertielle à six axes, antipatinage, ABS sur l’angle, ride-by-wire et bus CAN de la BMW S 1000 R.">
+    <meta property="og:url" content="https://portfolio-richin.netlify.app/veille-bmw.html">
+    <meta property="og:image" content="https://portfolio-richin.netlify.app/apercu.png">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Navigation veille">
+    <a class="logo" href="index.html">M. RICHIN</a>
+    <div class="nav-actions">
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Changer de thème"><i class="fas fa-moon" id="theme-icon"></i></button>
+    </div>
+</nav>
+
+<article class="article">
+    <a class="back-link" href="index.html#veille" data-goto="index.html#veille"><i class="fas fa-arrow-left"></i> Retour à mes veilles</a>
+    <span class="tag-top">Électronique embarquée</span>
+    <h1>L’électronique embarquée de la BMW S 1000 R</h1>
+    <p class="lede">Aujourd’hui, je vous présente l’électronique embarquée de la BMW S 1000 R, une moto où l’informatique et les capteurs prennent une place centrale dans les performances et la sécurité.</p>
+    <h2>Le cœur du système : la centrale inertielle</h2>
+    <p>Le cœur du système repose sur une centrale inertielle à six axes (l’IMU). Ce composant mesure en temps réel le roulis, le tangage, le lacet et les accélérations de la moto. Grâce à ces données transmises à l’ordinateur de bord, la machine « sait » exactement à quel angle d’inclinaison elle se trouve.</p>
+    <p>Cette centrale pilote directement plusieurs sous-systèmes critiques :</p>
+    <ul>
+        <li>DTC (Dynamic Traction Control) : il ajuste l’antipatinage en courbe en coupant l’allumage ou l’injection de manière millimétrique.</li>
+        <li>ABS Pro : un système de freinage sur l’angle qui empêche le blocage de roue même en freinant fort en plein virage, évitant le redressement brusque de la moto.</li>
+        <li>MSR (Engine Drag Torque Control) : une régulation électronique du couple d’inertie du moteur, qui ouvre légèrement les papillons pour éviter le blocage de la roue arrière lors d’un rétrogradage agressif.</li>
+    </ul>
+    <h2>Motorisation : le ride-by-wire</h2>
+    <p>Côté motorisation, le système Ride-by-Wire élimine tout câble physique. La poignée des gaz est un simple potentiomètre numérique qui communique avec le calculateur moteur (ECU).</p>
+    <h2>Le réseau de bord</h2>
+    <p>Enfin, toutes ces informations transitent via un réseau de bus CAN interne, relié à un écran TFT de 6,5 pouces et à une connectivité Bluetooth pour la télémétrie.</p>
+    <h2>Conclusion</h2>
+    <div class="block card reveal"><p>La S 1000 R montre comment la moto moderne est devenue un système embarqué complexe où le logiciel ne se contente plus d’assister le pilote : il repousse les lois de la physique pour garantir la sécurité.</p></div>
+    <h2>Sources</h2>
+    <ul class="sources">
+        <li>PressClub France · Article</li>
+        <li>Bosch Mobility : Inertial Measurement Unit (IMU)</li>
+        <li>BMW Motorrad : Fonctionnement des technologies embarquées</li>
+    </ul>
+</article>
+
+<footer>
+    <p>Copyright 2026 © Maxime Richin · Portfolio SISR</p>
+</footer>
+
+<div class="boot" id="boot" aria-live="polite">
+    <pre id="boot-out"></pre>
+    <div class="boot-bar" id="boot-bar"><i></i></div>
+    <div class="boot-hint">Clique ou appuie sur Entrée pour passer</div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

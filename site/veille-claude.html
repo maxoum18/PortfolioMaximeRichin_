@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude : de l'IA qui répond à l'IA qui exécute | Veille · Maxime Richin</title>
+    <script>
+        try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+    <meta name="description" content="Veille technologique sur Claude, l'IA d'Anthropic : suspension des accès en juin 2026, agents dans le cloud et délégation des tâches.">
+    <meta name="author" content="Maxime Richin">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://portfolio-richin.netlify.app/veille-claude.html">
+    <meta name="theme-color" content="#07070b">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="Claude : de l'IA qui répond à l'IA qui exécute | Veille technologique">
+    <meta property="og:description" content="Veille technologique sur Claude, l'IA d'Anthropic : suspension des accès en juin 2026, agents dans le cloud et délégation des tâches.">
+    <meta property="og:url" content="https://portfolio-richin.netlify.app/veille-claude.html">
+    <meta property="og:image" content="https://portfolio-richin.netlify.app/apercu.png">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Navigation veille">
+    <a class="logo" href="index.html">M. RICHIN</a>
+    <div class="nav-actions">
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Changer de thème"><i class="fas fa-moon" id="theme-icon"></i></button>
+    </div>
+</nav>
+
+<article class="article">
+    <a class="back-link" href="index.html#veille" data-goto="index.html#veille"><i class="fas fa-arrow-left"></i> Retour à mes veilles</a>
+    <span class="tag-top">Intelligence artificielle</span>
+    <h1>Claude : de l'IA qui répond à l'IA qui exécute</h1>
+    <p class="lede">Le 12 juin dernier, le gouvernement américain a fait couper l’accès à deux des IA les plus puissantes du monde. Pendant presque trois semaines, personne n’y avait plus droit. Cette IA, c’est celle d’Anthropic : Claude. Et ce n’est pas la partie la plus folle de l’histoire.</p>
+    <h2>Le fait</h2>
+    <p>Fable 5 et Mythos 5 sortent le 9 juin 2026. Trois jours plus tard, Anthropic suspend tout pour se conformer à des contrôles à l’exportation du Département américain du Commerce. Ils sont levés le 30 juin, et l’accès revient le 1er juillet. Une IA traitée comme un sujet de sécurité nationale : du jamais vu.</p>
+    <h2>Le choc</h2>
+    <p>Mais le vrai choc, c’est ce que Claude sait faire aujourd’hui.</p>
+    <p>Vous lui donnez une mission, il part travailler dans son propre espace dans le cloud. Vous fermez l’appli, vous allez dormir, il continue. Le lendemain, vous récupérez un Excel avec formules, une présentation, un rapport PDF. Totalement fini.</p>
+    <p>Il se connecte à votre boutique en ligne, à votre agenda, à votre messagerie. Il navigue sur des sites à votre place. Il peut même piloter des applications sur votre ordinateur.</p>
+    <p>Et vous voulez un rapport chaque lundi à 8 h ? Il se programme tout seul. Vous n’avez plus rien à demander.</p>
+    <h2>La chute</h2>
+    <p>On passe de l’IA qui répond à l’IA qui exécute. Ça veut dire gain de temps énorme, mais aussi une nouvelle règle : relire, vérifier, garder la main sur les décisions importantes.</p>
+    <div class="block card reveal"><p>La question n’est plus « est-ce que l’IA sait faire ? » mais « qu’est-ce que je lui délègue ? »</p></div>
+    <p>Et vous, dites-moi, qu’allez-vous lui confier ?</p>
+</article>
+
+<footer>
+    <p>Copyright 2026 © Maxime Richin · Portfolio SISR</p>
+</footer>
+
+<div class="boot" id="boot" aria-live="polite">
+    <pre id="boot-out"></pre>
+    <div class="boot-bar" id="boot-bar"><i></i></div>
+    <div class="boot-hint">Clique ou appuie sur Entrée pour passer</div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maxime Richin | Portfolio SISR</title>
+    <script>
+        // Thème enregistré appliqué avant l'affichage (sombre par défaut)
+        try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+    </script>
+
+    <meta name="description" content="Portfolio de Maxime Richin, étudiant en BTS SIO option SISR (systèmes et réseaux) au lycée Saint Michel à Annecy : parcours, stages, veilles technologiques et contact.">
+    <meta name="keywords" content="Maxime Richin, portfolio, BTS SIO, SISR, Annecy, réseaux, systèmes, informatique, veille technologique">
+    <meta name="author" content="Maxime Richin">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://portfolio-richin.netlify.app/">
+    <meta name="theme-color" content="#07070b">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:site_name" content="Maxime Richin | Portfolio">
+    <meta property="og:title" content="Maxime Richin | Portfolio BTS SIO SISR">
+    <meta property="og:description" content="Étudiant en BTS SIO option SISR à Annecy. Parcours, veilles technologiques, terminal interactif et contact.">
+    <meta property="og:url" content="https://portfolio-richin.netlify.app/">
+    <meta property="og:image" content="https://portfolio-richin.netlify.app/apercu.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Portfolio de Maxime Richin, étudiant en BTS SIO SISR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Maxime Richin | Portfolio BTS SIO SISR">
+    <meta name="twitter:description" content="Étudiant en BTS SIO option SISR à Annecy. Parcours, veilles technologiques et contact.">
+    <meta name="twitter:image" content="https://portfolio-richin.netlify.app/apercu.png">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Maxime Richin",
+        "url": "https://portfolio-richin.netlify.app/",
+        "jobTitle": "Étudiant en BTS SIO option SISR",
+        "address": { "@type": "PostalAddress", "addressLocality": "Annecy", "postalCode": "74000", "addressCountry": "FR" },
+        "alumniOf": { "@type": "EducationalOrganization", "name": "Lycée Saint Michel, Annecy" },
+        "knowsAbout": ["Systèmes et réseaux", "Infrastructure informatique", "Support informatique", "Veille technologique"]
+    }
+    </script>
+
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<nav class="nav" id="nav" aria-label="Navigation principale">
+    <a class="logo" href="#home">M. RICHIN</a>
+    <ul class="nav-links" id="nav-links">
+        <li><a href="#home">Accueil</a></li>
+        <li><a href="#about">À propos</a></li>
+        <li><a href="#tools">Outils</a></li>
+        <li><a href="#experience">Parcours</a></li>
+        <li><a href="#education">Formation</a></li>
+        <li><a href="#veille">Veille</a></li>
+        <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+        <button class="icon-btn" id="term-btn" type="button" aria-label="Ouvrir le terminal" title="Terminal (Ctrl + `)"><i class="fas fa-terminal"></i></button>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Changer de thème" title="Changer de thème"><i class="fas fa-moon" id="theme-icon"></i></button>
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Ouvrir le menu"><i class="fas fa-bars"></i></button>
+    </div>
+</nav>
+
+<header id="home" class="hero">
+    <div class="block hero-card reveal">
+        <span class="eyebrow">Portfolio SISR · Annecy</span>
+        <h1><span class="grad-text">Maxime</span> Richin</h1>
+        <p class="subtitle">Étudiant en BTS SIO SISR</p>
+        <div class="cta">
+            <a class="btn btn-primary" href="CV_Maxime_Richin.pdf" download>Télécharger mon CV <i class="fas fa-download"></i></a>
+            <button class="btn btn-ghost" id="open-term" type="button"><i class="fas fa-terminal"></i> Ouvrir le terminal</button>
+        </div>
+    </div>
+</header>
+
+<section id="about">
+    <div class="sec-title reveal">
+        <span class="eyebrow">Qui suis-je</span>
+        <h2>À propos</h2>
+    </div>
+    <div class="about-grid">
+        <div class="block reveal">
+            <p>Bonjour, moi c'est <strong>Maxime Richin</strong> 👋. Je suis actuellement étudiant au <strong>lycée Saint Michel à Annecy</strong> en première année de BTS SIO (Services Informatiques aux Organisations) dans l'option <strong>SISR</strong>.</p>
+            <p>Actuellement toujours en cours d'étude, je vous propose sur ce portfolio de retrouver les différentes études que j'ai pu entreprendre au sein de ma scolarité, mes stages, mes veilles technologiques et quelques surprises pour ceux qui aiment fouiller 😉.</p>
+        </div>
+
+        <div class="block bts reveal">
+            <h3 class="grad-text">Qu'est-ce que le BTS SIO 🎓 ?</h3>
+            <p>Avant de commencer à parler de moi, je vous propose de présenter en premier lieu la filière que je suis.</p>
+            <p>Le Brevet de Technicien Supérieur aux Services Informatiques aux Organisations (BTS SIO) s'adresse à ceux qui souhaitent se former en deux ans aux métiers d'administrateur réseau ou de développeur, pour intégrer directement le marché du travail ou continuer des études dans le domaine de l'informatique.</p>
+            <p class="lead">Le BTS SIO propose deux spécialités :</p>
+
+            <div class="options">
+                <div class="option highlight block">
+                    <h4>Option SISR 👈 (la filière que j'ai choisie)</h4>
+                    <p>L'option Solutions d'infrastructure, systèmes et réseaux forme des professionnels des réseaux et équipements informatiques (installation, maintenance, sécurité). En sortant d'un BTS SIO SISR, vous serez capables de gérer et d'administrer le réseau d'une société et d'assurer sa sécurité et sa maintenance.</p>
+                    <p><strong>Les techniciens supérieurs en informatique option SISR peuvent accéder aux métiers de :</strong></p>
+                    <ul>
+                        <li>Administrateur systèmes et réseaux</li>
+                        <li>Informaticien support et déploiement</li>
+                        <li>Pilote d'exploitation</li>
+                        <li>Support systèmes et réseaux</li>
+                        <li>Technicien d'infrastructure</li>
+                        <li>Technicien de production</li>
+                        <li>Technicien micro et réseaux</li>
+                    </ul>
+                </div>
+
+                <div class="option block">
+                    <h4>Option SLAM</h4>
+                    <p>L'option Solutions logicielles et applications métiers forme des spécialistes des logiciels (rédaction d'un cahier des charges, formulation des besoins et spécifications, développement, intégration au sein de la société).</p>
+                    <p><strong>Les techniciens supérieurs en informatique option SLAM sont préparés aux métiers de :</strong></p>
+                    <ul>
+                        <li>Développeur d'applications informatiques</li>
+                        <li>Développeur informatique</li>
+                        <li>Analyste d'applications ou d'études</li>
+                        <li>Analyste programmeur</li>
+                        <li>Programmeur analyste</li>
+                        <li>Programmeur d'applications</li>
+                        <li>Responsable des services applicatifs</li>
+                        <li>Technicien d'études informatiques</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="tools">
+    <div class="sec-title reveal">
+        <span class="eyebrow">Ce que j'utilise</span>
+        <h2>Mes outils / Logiciels</h2>
+    </div>
+    <div class="tools">
+        <div class="block tool reveal"><i class="fab fa-github"></i><p>GitHub</p></div>
+        <div class="block tool reveal"><i class="fas fa-code"></i><p>Visual Studio</p></div>
+        <div class="block tool reveal"><i class="fas fa-server"></i><p>WampServer</p></div>
+        <div class="block tool reveal"><i class="fas fa-users"></i><p>Teams</p></div>
+    </div>
+</section>
+
+<section id="experience">
+    <div class="sec-title reveal">
+        <span class="eyebrow">Expériences</span>
+        <h2>Mon parcours professionnel</h2>
+    </div>
+    <div class="timeline">
+        <article class="block exp reveal">
+            <h3>Job d'été 💼</h3>
+            <p class="org">Cometel SA · Genève, Suisse</p>
+            <p class="date">Juillet 2025 (4 semaines)</p>
+            <p class="desc">Missions réalisées durant ce job d'été à Cometel SA.</p>
+        </article>
+        <article class="block exp reveal">
+            <h3>Stagiaire 🎓</h3>
+            <p class="org">Cometel SA · Genève, Suisse</p>
+            <p class="date">Janvier 2025 (3 semaines)</p>
+            <p class="desc">Stage effectué dans le cadre de la dernière année de BAC PRO.</p>
+        </article>
+        <article class="block exp reveal">
+            <h3>Stagiaire 🛠️</h3>
+            <p class="org">ENILV · La Roche-sur-Foron</p>
+            <p class="date">Décembre 2024 (3 semaines)</p>
+            <p class="desc">Immersion technique au sein de l'ENILV.</p>
+        </article>
+        <article class="block exp reveal">
+            <h3>Job d'été 💼</h3>
+            <p class="org">Cometel SA · Genève, Suisse</p>
+            <p class="date">Juillet 2024 (4 semaines)</p>
+            <p class="desc">Découverte des jobs d'été.</p>
+        </article>
+        <article class="block exp reveal">
+            <h3>Stagiaire 🎓</h3>
+            <p class="org">Cometel SA · Genève, Suisse</p>
+            <p class="date">Juin – Juillet 2023 (6 semaines)</p>
+            <p class="desc">Premier stage de découverte et de pratique en entreprise.</p>
+        </article>
+    </div>
+</section>
+
+<section id="education">
+    <div class="sec-title reveal">
+        <span class="eyebrow">Formation</span>
+        <h2>Mon parcours scolaire</h2>
+    </div>
+    <div class="timeline">
+        <article class="block exp reveal">
+            <h3>BTS SIO Option SISR</h3>
+            <p class="org">Lycée Saint Michel · Annecy</p>
+            <p class="date">2025 – 2027 (en cours)</p>
+            <p class="desc">Brevet de Technicien Supérieur aux Services Informatiques aux Organisations, option Solutions d'Infrastructure, Systèmes et Réseaux. Pour ma future orientation professionnelle, je me suis tourné vers un BTS SIO pour améliorer mes compétences en informatique et en gestion d'infrastructures réseaux.</p>
+        </article>
+        <article class="block exp reveal">
+            <h3>BAC PRO SN RISC</h3>
+            <p class="org">Lycée Saint-Vincent de Paul · Collonges-sous-Salève</p>
+            <p class="date">2022 – 2025</p>
+            <p class="desc">Baccalauréat professionnel Systèmes Numériques, Réseaux Informatiques et Systèmes Communicants. Diplôme obtenu avec mention.</p>
+        </article>
+        <article class="block exp reveal">
+            <h3>Brevet des Collèges</h3>
+            <p class="org">Collège Saint-Marie et Lycée Saint-Famille · La Roche-sur-Foron</p>
+            <p class="date">2018 – 2022</p>
+            <p class="desc">Trois ans de scolarité au collège Saint-Marie, puis le brevet obtenu durant la 4e année au Lycée Saint-Famille.</p>
+        </article>
+    </div>
+</section>
+
+<section id="veille">
+    <div class="sec-title reveal">
+        <span class="eyebrow">Veille technologique</span>
+        <h2>Ce que je suis en train de suivre</h2>
+    </div>
+    <div class="veille-grid">
+        <a class="block veille-card reveal" href="veille-claude.html">
+            <div class="thumb"><i class="fas fa-robot"></i></div>
+            <span class="tag-top">Intelligence artificielle</span>
+            <h3>Claude : de l'IA qui répond à l'IA qui exécute</h3>
+            <p>Claude peut désormais travailler seul dans le cloud, se connecter à vos outils et se programmer. La vraie question n'est plus « sait-il faire ? » mais « qu'est-ce que je lui délègue ? ».</p>
+            <span class="more">Lire la veille <i class="fas fa-arrow-right"></i></span>
+        </a>
+
+        <a class="block veille-card reveal" href="veille-bmw.html">
+            <div class="thumb"><i class="fas fa-motorcycle"></i></div>
+            <span class="tag-top">Électronique embarquée</span>
+            <h3>L'électronique embarquée de la BMW S 1000 R</h3>
+            <p>Une centrale inertielle à six axes pilote l'antipatinage, l'ABS sur l'angle et le ride-by-wire. Sur cette moto, le logiciel ne se contente plus d'assister le pilote.</p>
+            <span class="more">Lire la veille <i class="fas fa-arrow-right"></i></span>
+        </a>
+
+        <a class="block veille-card reveal" href="veille-jaguar.html">
+            <div class="thumb"><img src="assets/veille/jlr-5.jpg" alt="Circuit imprimé rouge illustrant une cyberattaque" loading="lazy"><i class="fas fa-shield-halved"></i></div>
+            <span class="tag-top">Cybersécurité</span>
+            <h3>La cyberattaque de Jaguar Land Rover</h3>
+            <p>En septembre 2025, des identifiants datant de 2021 ouvrent la porte du réseau. La production s'arrête et 350 Go de données sont touchés.</p>
+            <span class="more">Lire la veille <i class="fas fa-arrow-right"></i></span>
+        </a>
+    </div>
+</section>
+
+<section id="contact">
+    <div class="sec-title reveal">
+        <span class="eyebrow">Me joindre</span>
+        <h2>Contact ✉️</h2>
+    </div>
+    <div class="contact-grid">
+        <a class="block contact-card reveal" id="contact-map" href="https://www.google.com/maps/search/?api=1&amp;query=Annecy%2C%2074000%2C%20France" target="_blank" rel="noopener" aria-label="Voir Annecy sur Google Maps">
+            <i class="fas fa-location-dot"></i>
+            <h3>Localisation</h3>
+            <p>74000 Annecy, France</p>
+            <span class="hint">Ouvrir dans Google Maps</span>
+        </a>
+
+        <a class="block contact-card reveal" id="contact-mail" href="https://mail.google.com/mail/?view=cm&amp;fs=1" target="_blank" rel="noopener" aria-label="Écrire un e-mail avec Gmail">
+            <i class="fas fa-envelope"></i>
+            <h3>Email</h3>
+            <p id="mail-address">max.richin@gmail.com</p>
+            <span class="hint">Écrire avec Gmail</span>
+        </a>
+
+        <a class="block contact-card reveal" id="contact-phone" href="tel:+33769527706" aria-label="Téléphone : 07 69 52 77 06">
+            <i class="fas fa-phone"></i>
+            <h3>Téléphone</h3>
+            <p id="phone-text">07 69 52 77 06</p>
+            <span class="hint" id="phone-hint">Cliquer pour copier</span>
+        </a>
+    </div>
+</section>
+
+<footer>
+    <p>Copyright 2026 © Maxime Richin · Portfolio SISR</p>
+    <p style="margin-top:6px;opacity:.7">Astuce : tape <kbd>help</kbd> dans le terminal (Ctrl + `)</p>
+</footer>
+
+<!-- Terminal (CMD) -->
+<aside class="term" id="term" role="dialog" aria-label="Terminal interactif">
+    <div class="term-bar">
+        <button class="dot r" id="term-close" type="button" aria-label="Fermer le terminal"></button>
+        <span class="dot y" aria-hidden="true"></span>
+        <span class="dot g" aria-hidden="true"></span>
+        <span class="term-title">maxime@portfolio : ~</span>
+    </div>
+    <div class="term-body" id="term-body" role="log" aria-live="polite"></div>
+    <div class="term-input-row">
+        <span class="p1">maxime</span><span class="p2">@portfolio</span><span class="p3">:~$</span>
+        <input id="term-input" class="term-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Commande">
+    </div>
+</aside>
+
+<!-- Écran de démarrage (redirection) -->
+<div class="boot" id="boot" aria-live="polite">
+    <pre id="boot-out"></pre>
+    <div class="boot-bar" id="boot-bar"><i></i></div>
+    <div class="boot-hint">Clique ou appuie sur Entrée pour passer</div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
