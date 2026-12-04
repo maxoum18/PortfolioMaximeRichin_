@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>.arcade</title>
+    <title>Arcade | Maxime Richin</title>
     <meta name="robots" content="noindex, nofollow">
     <script>
         try { if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/style.css">
     <style>
-        /* ---------- Page cachée : styles des jeux ---------- */
+        /* ---------- Salle d’arcade : styles des jeux ---------- */
         .arc-top {
             position: fixed; top: 0; left: 0; right: 0; z-index: 100;
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -55,17 +55,35 @@
         }
         .gplay { color: var(--accent); font-weight: 600; font-size: 0.92rem; }
 
-        .stage-wrap { margin-top: 34px; }
+        /* Jeu en quasi plein écran : une couche fixe au-dessus de la page */
+        body.playing { overflow: hidden; }
+        .stage-wrap {
+            position: fixed; inset: 0; z-index: 300;
+            display: flex; flex-direction: column; gap: 10px;
+            padding: 10px clamp(10px, 2vw, 22px) 12px;
+            background: rgba(7, 7, 11, 0.93);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            animation: stageIn 0.35s ease;
+        }
+        .stage-wrap[hidden] { display: none; }
+        [data-theme="light"] .stage-wrap { background: rgba(245, 244, 250, 0.95); }
+        @keyframes stageIn { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: none; } }
         .hud {
+            flex: 0 0 auto;
             display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-            padding: 12px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
-            margin-bottom: 18px; backdrop-filter: blur(14px);
+            padding: 8px 10px 8px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--border);
+            backdrop-filter: blur(14px);
         }
         .hud strong { font: 700 1rem 'JetBrains Mono', monospace; }
         .hud span { color: var(--muted); font-size: 0.9rem; }
-        .gwrap { position: relative; display: grid; justify-items: center; gap: 14px; }
+        .hud .btn { padding: 9px 16px; }
+        #gameslot { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+        .gwrap { position: relative; display: grid; justify-items: center; gap: 12px; }
+        /* Le canvas prend toute la place disponible en gardant ses proportions (--ar) */
         .game-canvas {
-            width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--border);
+            width: min(calc(100vw - 32px), calc((100vh - 120px) * var(--ar, 1)));
+            width: min(calc(100vw - 32px), calc((100dvh - 120px) * var(--ar, 1)));
+            height: auto; border-radius: 18px; border: 1px solid var(--border);
             box-shadow: var(--shadow); touch-action: none; display: block; cursor: crosshair;
         }
         .ov {
@@ -80,12 +98,16 @@
         .ov .btn { margin-top: 8px; }
 
         /* Démineur */
-        .minfo { width: min(100%, 460px); display: flex; justify-content: space-between; font: 600 1rem 'JetBrains Mono', monospace; }
-        .mgrid { display: grid; gap: 4px; width: min(100%, 460px); }
+        .minfo, .mgrid, .b2048 {
+            width: min(calc(100vw - 32px), calc(100vh - 170px), 760px);
+            width: min(calc(100vw - 32px), calc(100dvh - 170px), 760px);
+        }
+        .minfo { display: flex; justify-content: space-between; font: 600 1.05rem 'JetBrains Mono', monospace; }
+        .mgrid { display: grid; gap: 5px; }
         .mcell {
-            aspect-ratio: 1; border-radius: 7px; border: 1px solid var(--border);
+            aspect-ratio: 1; border-radius: 9px; border: 1px solid var(--border);
             background: var(--card-solid); color: var(--text); cursor: pointer;
-            font: 700 clamp(0.8rem, 2.6vw, 1rem) 'JetBrains Mono', monospace;
+            font: 700 clamp(0.85rem, 3.2vmin, 1.7rem) 'JetBrains Mono', monospace;
             display: grid; place-items: center; padding: 0; transition: transform 0.15s, background-color 0.2s;
         }
         .mcell:not(.open):hover { border-color: var(--accent); transform: scale(1.06); }
@@ -93,24 +115,65 @@
         .mcell.mine { background: rgba(214, 41, 118, 0.35); }
 
         /* Quiz */
-        .quiz { width: min(100%, 560px); display: grid; gap: 18px; padding: 26px; border-radius: 18px; background: var(--card-solid); border: 1px solid var(--border); }
-        .qbar { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; }
+        .quiz, .rush {
+            width: min(calc(100vw - 32px), 980px); display: grid; gap: clamp(18px, 3vh, 30px);
+            padding: clamp(24px, 4vw, 52px); border-radius: 22px; background: var(--card-solid); border: 1px solid var(--border);
+        }
+        .qbar { height: 10px; border-radius: 99px; background: var(--border); overflow: hidden; }
         .qbar i { display: block; height: 100%; width: 100%; background: var(--grad); }
-        .qtext { font: 600 clamp(1rem, 3vw, 1.15rem) 'JetBrains Mono', monospace; line-height: 1.5; }
-        .qchoices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .qtext { font: 600 clamp(1.15rem, 3vw, 2rem) 'JetBrains Mono', monospace; line-height: 1.45; }
+        .qchoices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .qopt {
-            padding: 14px; border-radius: 12px; cursor: pointer; color: var(--text);
-            background: var(--card); border: 1px solid var(--border); font: 600 1rem 'JetBrains Mono', monospace;
+            padding: clamp(14px, 2.6vh, 26px); border-radius: 14px; cursor: pointer; color: var(--text);
+            background: var(--card); border: 1px solid var(--border); font: 600 clamp(1rem, 2.2vw, 1.5rem) 'JetBrains Mono', monospace;
             transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
         }
         .qopt:not(:disabled):hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
         .qopt.good { background: rgba(34, 197, 94, 0.2); border-color: #22c55e; }
         .qopt.bad { background: rgba(255, 77, 109, 0.2); border-color: #ff4d6d; }
-        .qfoot { min-height: 1.5em; color: var(--muted); }
+        .qfoot { min-height: 1.5em; color: var(--muted); font-size: clamp(0.95rem, 1.8vw, 1.15rem); }
+
+        /* Terminal Rush */
+        .rline {
+            font: 600 clamp(1.1rem, 3.2vw, 2.2rem) 'JetBrains Mono', monospace; line-height: 1.5;
+            padding: clamp(16px, 3vh, 28px); border-radius: 14px; background: #07080d; color: #6b7088;
+            overflow-wrap: anywhere;
+        }
+        .rprompt { color: #3ddc97; }
+        .rtarget .ok { color: #f5f5f7; }
+        .rtarget .ko { color: #ff4d6d; background: rgba(255, 77, 109, 0.18); border-radius: 3px; }
+        .rtarget .cur { color: #f5f5f7; box-shadow: inset 0 -3px 0 var(--g3); }
+        .rinput {
+            width: 100%; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border);
+            background: var(--card); color: var(--text); outline: none;
+            font: 600 clamp(1rem, 2.4vw, 1.5rem) 'JetBrains Mono', monospace;
+        }
+        .rinput:focus { border-color: var(--accent); box-shadow: var(--glow); }
+        .rstats { color: var(--muted); font: 600 clamp(0.95rem, 1.8vw, 1.15rem) 'JetBrains Mono', monospace; }
+        .rush.hit .rline { animation: rushHit 0.3s ease; }
+        @keyframes rushHit { 0% { box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.7); } 100% { box-shadow: 0 0 0 14px rgba(61, 220, 151, 0); } }
+
+        /* 2048 Octets */
+        .b2048 {
+            aspect-ratio: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1.4vmin, 14px);
+            padding: clamp(6px, 1.4vmin, 14px); border-radius: 20px; background: var(--card-solid);
+            border: 1px solid var(--border); touch-action: none; user-select: none;
+        }
+        .t48 {
+            border-radius: 12px; display: grid; place-items: center; text-align: center;
+            background: rgba(127, 127, 150, 0.12); color: #fff;
+            font: 800 clamp(1rem, 5vmin, 2.6rem) 'JetBrains Mono', monospace;
+        }
+        .t48.full { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
+        .t48.pop { animation: pop48 0.22s ease; }
+        .t48.merge { animation: merge48 0.22s ease; }
+        @keyframes pop48 { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+        @keyframes merge48 { 50% { transform: scale(1.12); } }
 
         @media (max-width: 600px) {
             .qchoices { grid-template-columns: 1fr; }
             .arc-main { padding-top: 110px; }
+            .hud span { width: 100%; order: 3; font-size: 0.8rem; }
         }
     </style>
 </head>
@@ -121,26 +184,26 @@
 
 <header class="arc-top">
     <a class="back-link" href="index.html" data-goto="index.html" style="margin:0"><i class="fas fa-arrow-left"></i> Retour au portfolio</a>
-    <span class="title grad-text">.arcade</span>
+    <span class="title grad-text">Arcade</span>
     <button class="icon-btn" id="theme-btn" type="button" aria-label="Changer de thème"><i class="fas fa-moon" id="theme-icon"></i></button>
 </header>
 
 <main class="arc-main">
     <div class="arc-hero reveal">
-        <span class="arc-tag">dossier caché · accès autorisé</span>
+        <span class="arc-tag">salle d’arcade · 10 jeux</span>
         <h1><span class="grad-text">ARCADE</span></h1>
-        <p>Tu as trouvé le dossier caché. Ici, cinq jeux écrits à la main, avec une touche informatique : réseaux, binaire et sécurité.</p>
+        <p>Dix jeux écrits à la main et revisités à la sauce informatique : réseaux, binaire, sécurité et système. Choisis, joue, bats ton record.</p>
     </div>
 
     <section id="menu" style="padding:0">
         <div class="games" id="games"></div>
     </section>
 
-    <section id="stage" class="stage-wrap" hidden style="padding:0">
+    <section id="stage" class="stage-wrap" hidden aria-label="Jeu en cours">
         <div class="hud">
             <strong id="hud-title">Choisis un jeu</strong>
             <span id="hud-info"></span>
-            <button class="btn btn-ghost" id="back-games" type="button"><i class="fas fa-xmark"></i> Quitter le jeu</button>
+            <button class="btn btn-ghost" id="back-games" type="button" title="Échap pour quitter"><i class="fas fa-xmark"></i> Quitter le jeu</button>
         </div>
     <div id="gameslot"></div>
     </section>

@@ -4,7 +4,7 @@
    - changement de thème animé
    - menu, barre de progression, apparitions au défilement
    - terminal (CMD) avec commandes
-   - redirection animée vers la page cachée
+   - écran de chargement (thème, salle d’arcade)
    - liens de contact (Maps, Gmail, téléphone) selon l'appareil
    ========================================================================== */
 (() => {
@@ -40,45 +40,89 @@
         paintThemeBtn();
         store.set('theme', t);
     }
-    function switchTheme(x, y) {
-        const next = currentTheme() === 'light' ? 'dark' : 'light';
-        const cx = x ?? window.innerWidth / 2;
-        const cy = y ?? window.innerHeight / 2;
-        if (reduce) { setTheme(next); return; }
+    /* ---------- Écran de chargement façon terminal ----------
+       Utilisé pour le changement de thème et pour l'ouverture des jeux.
+       onDone(hide) est appelé à la fin ; hide() fait disparaître l'écran. */
+    let booting = false;
+    function runBoot(lines, onDone, opts = {}) {
+        const boot = $('#boot');
+        const noop = () => {};
+        if (!boot || reduce) { onDone(noop); return; }
+        if (booting) return;
+        booting = true;
+        const out = $('#boot-out');
+        const fill = $('#boot-bar') ? $('#boot-bar').firstElementChild : null;
+        const min = opts.min ?? 300, jitter = opts.jitter ?? 280, endDelay = opts.endDelay ?? 500;
+        let i = 0, done = false, timer = 0;
 
-        if (document.startViewTransition) {
-            // Une vague de couleur part du bouton et recouvre la page
-            const r = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
-            const vt = document.startViewTransition(() => setTheme(next));
-            vt.ready.then(() => {
-                root.animate(
-                    { clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${r}px at ${cx}px ${cy}px)`] },
-                    { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::view-transition-new(root)' }
-                );
-            }).catch(() => {});
-        } else {
-            // Repli pour les navigateurs sans transition de vue
-            const dot = document.createElement('div');
-            dot.className = 'ripple';
-            dot.style.left = cx + 'px';
-            dot.style.top = cy + 'px';
-            dot.style.background = next === 'light' ? '#f5f4fa' : '#07070b';
-            document.body.appendChild(dot);
-            const r = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
-            const anim = dot.animate(
-                [{ transform: 'translate(-50%,-50%) scale(0)' }, { transform: `translate(-50%,-50%) scale(${r / 10})` }],
-                { duration: 600, easing: 'ease-in', fill: 'forwards' }
-            );
-            anim.onfinish = () => { setTheme(next); dot.remove(); };
+        out.textContent = '';
+        if (fill) fill.style.width = '0%';
+        boot.classList.remove('glitch', 'out');
+        boot.classList.add('on');
+
+        const hide = () => {
+            boot.classList.add('out');
+            setTimeout(() => { boot.classList.remove('on', 'out', 'glitch'); booting = false; }, 450);
+        };
+        const onKey = e => {
+            if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); finish(); }
+        };
+        function finish() {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            boot.onclick = null;
+            document.removeEventListener('keydown', onKey, true);
+            onDone(hide);
         }
+        // Écoute ajoutée au tour suivant : la touche qui a lancé l'écran ne doit pas le passer
+        setTimeout(() => { if (!done) { boot.onclick = finish; document.addEventListener('keydown', onKey, true); } }, 0);
+
+        const step = () => {
+            if (i < lines.length) {
+                out.textContent += lines[i] + '\n';
+                i++;
+                if (fill) fill.style.width = (i / lines.length * 100) + '%';
+                if (i === lines.length) boot.classList.add('glitch');
+                timer = setTimeout(step, min + Math.random() * jitter);
+            } else {
+                timer = setTimeout(finish, endDelay);
+            }
+        };
+        step();
+    }
+    // Retour arrière du navigateur : l'écran ne doit pas rester affiché
+    window.addEventListener('pageshow', e => {
+        if (!e.persisted) return;
+        const boot = $('#boot');
+        if (boot) boot.classList.remove('on', 'out', 'glitch');
+        booting = false;
+    });
+
+    const THEME_LINES = {
+        light: [
+            '> theme --set clair',
+            '> extinction des néons ...................... OK',
+            '> chargement de la palette claire ........... OK',
+            '> recalcul des dégradés (5 couleurs) ........ OK',
+            '> THÈME CLAIR ACTIVÉ ☀'
+        ],
+        dark: [
+            '> theme --set sombre',
+            '> baisse de la luminosité ................... OK',
+            '> chargement de la palette sombre ........... OK',
+            '> rallumage des néons ....................... OK',
+            '> THÈME SOMBRE ACTIVÉ ☾'
+        ]
+    };
+    function switchTheme(target) {
+        const next = target || (currentTheme() === 'light' ? 'dark' : 'light');
+        if (next === currentTheme()) return;
+        // Le thème change sous l'écran, qui s'efface ensuite pour révéler le résultat
+        runBoot(THEME_LINES[next], hide => { setTheme(next); hide(); }, { min: 220, jitter: 180, endDelay: 380 });
     }
     setTheme(store.get('theme') === 'light' ? 'light' : 'dark');
-    if (themeBtn) {
-        themeBtn.addEventListener('click', e => {
-            const b = themeBtn.getBoundingClientRect();
-            switchTheme(e.clientX || b.left + b.width / 2, e.clientY || b.top + b.height / 2);
-        });
-    }
+    if (themeBtn) themeBtn.addEventListener('click', () => switchTheme());
 
     /* ---------- Fond animé ---------- */
     const bg = $('#bg');
@@ -287,53 +331,19 @@
         $$('.reveal').forEach(el => el.classList.add('in'));
     }
 
-    /* ---------- Redirection animée (page cachée, retour) ---------- */
-    const boot = $('#boot');
+    /* ---------- Navigation : écran de chargement uniquement vers les jeux ---------- */
+    const ARCADE_LINES = [
+        '> jeux --lancer',
+        '> connexion à la salle d’arcade ............ OK',
+        '> chargement des jeux (10/10) ............... OK',
+        '> initialisation du moteur graphique ........ OK',
+        '> PRÊT À JOUER'
+    ];
     function goTo(url) {
-        if (!boot || reduce) { location.href = url; return; }
-        const out = $('#boot-out');
-        const bar = $('#boot-bar');
-        const lines = [
-            '> connexion au dossier .arcade ...',
-            '> vérification des droits ............ OK',
-            '> chargement des modules (5/5) ....... OK',
-            '> initialisation du moteur graphique ... OK',
-            '> ACCÈS AUTORISÉ'
-        ];
-        let i = 0, done = false;
-        boot.classList.add('on');
-        const finish = () => { if (done) return; done = true; location.href = url; };
-        boot.onclick = finish;
-        const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish(); };
-        document.addEventListener('keydown', onKey);
-        out.textContent = '';
-        const step = () => {
-            if (i < lines.length) {
-                out.textContent += lines[i] + '\n';
-                i++;
-                if (bar) bar.firstElementChild.style.width = (i / lines.length * 100) + '%';
-                if (i === lines.length) boot.classList.add('glitch');
-                setTimeout(step, 300 + Math.random() * 280);
-            } else {
-                setTimeout(finish, 500);
-            }
-        };
-        step();
+        if (!/arcade\.html/.test(url)) { location.href = url; return; }
+        runBoot(ARCADE_LINES, () => { location.href = url; });
     }
     window.goTo = goTo;
-
-    /* Code Konami : ↑ ↑ ↓ ↓ ← → ← → B A */
-    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-    let kIdx = 0;
-    document.addEventListener('keydown', e => {
-        const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-        if (k === KONAMI[kIdx]) {
-            kIdx++;
-            if (kIdx === KONAMI.length) { kIdx = 0; if (!$('#arcade-page')) goTo('arcade.html'); }
-        } else {
-            kIdx = k === KONAMI[0] ? 1 : 0;
-        }
-    });
 
     /* ---------- Terminal (CMD) ---------- */
     const term = $('#term');
@@ -342,7 +352,7 @@
         const input = $('#term-input');
         const history = [];
         let hIdx = -1;
-        const COMMANDS = ['help', 'whoami', 'parcours', 'formation', 'outils', 'veille', 'cv', 'contact', 'theme', 'ls', 'cat', 'cd', 'arcade', 'date', 'echo', 'ping', 'neofetch', 'matrix', 'history', 'clear', 'sudo', 'rm', 'exit'];
+        const COMMANDS = ['help', 'whoami', 'parcours', 'formation', 'outils', 'veille', 'cv', 'contact', 'theme', 'jeux', 'arcade', 'ls', 'cat', 'cd', 'date', 'echo', 'ping', 'neofetch', 'matrix', 'history', 'clear', 'sudo', 'rm', 'exit'];
 
         const mail = () => ($('#mail-address') ? $('#mail-address').textContent.trim() : '');
         const phone = () => ($('#phone-text') ? $('#phone-text').textContent.trim() : '');
@@ -394,6 +404,7 @@
             line('Commandes disponibles :', 'warn');
             [
                 ['help', 'affiche cette aide'],
+                ['jeux', 'ouvre la salle d’arcade (10 jeux)'],
                 ['whoami', 'qui je suis'],
                 ['parcours', 'mes expériences (stages, jobs d’été)'],
                 ['formation', 'mon parcours scolaire'],
@@ -402,9 +413,8 @@
                 ['cv', 'ouvre mon CV en PDF'],
                 ['contact', 'mes coordonnées'],
                 ['theme [clair|sombre]', 'change le thème du site'],
-                ['ls [-a]', 'liste les fichiers du site'],
+                ['ls', 'liste les fichiers du site'],
                 ['cat <fichier>', 'affiche un fichier (ex. cat about.txt)'],
-                ['cd <dossier>', 'ouvre un dossier'],
                 ['date, echo, ping, history, clear', ''],
                 ['neofetch, matrix', 'deux petites surprises'],
                 ['exit', 'ferme le terminal']
@@ -448,29 +458,26 @@
                 const target = want === 'clair' || want === 'light' ? 'light' : want === 'sombre' || want === 'dark' ? 'dark' : null;
                 if (!target) { line('Usage : theme clair | theme sombre', 'muted'); return; }
                 if (target === currentTheme()) { line('Tu es déjà en thème ' + target + '.', 'muted'); return; }
-                const b = themeBtn ? themeBtn.getBoundingClientRect() : { left: innerWidth - 60, top: 60, width: 0, height: 0 };
-                switchTheme(b.left + b.width / 2, b.top + b.height / 2);
-                line('Thème ' + target + ' activé.', 'ok');
+                line('Changement de thème en cours…', 'ok');
+                setTimeout(() => switchTheme(target), 250);
             },
             ls: args => {
-                if (args.includes('-a')) line('.  ..  .arcade/  about.txt  veille.md  CV_Maxime_Richin.pdf  index.html');
-                else line('about.txt  veille.md  CV_Maxime_Richin.pdf  index.html');
+                line((args.includes('-a') ? '.  ..  ' : '') + 'about.txt  veille.md  CV_Maxime_Richin.pdf  index.html');
             },
             cat: args => {
                 const f = args[0];
                 if (f === 'about.txt') { CMDS.whoami(); }
                 else if (f === 'veille.md') { veilleLines(); }
-                else if (f === '.arcade' || f === '.arcade/') line('cat: .arcade : c’est un dossier. Essaie « cd .arcade ».', 'warn');
                 else if (!f) line('Usage : cat <fichier>', 'muted');
                 else line(`cat: ${f}: fichier introuvable`, 'err');
             },
             cd: args => {
                 const d = (args[0] || '').replace(/\/$/, '');
                 if (!d || d === '~' || d === '.') { line('Tu es déjà chez toi 🏠', 'muted'); return; }
-                if (d === '.arcade' || d === 'arcade') { line('Accès au dossier .arcade…', 'warn'); setTimeout(() => goTo('arcade.html'), 350); return; }
                 line(`cd: ${d}: dossier introuvable`, 'err');
             },
-            arcade: () => { line('Lancement de .arcade…', 'warn'); setTimeout(() => goTo('arcade.html'), 350); },
+            jeux: () => { line('Lancement de la salle d’arcade…', 'warn'); setTimeout(() => goTo('arcade.html'), 350); },
+            arcade: () => CMDS.jeux(),
             date: () => line(new Date().toLocaleString('fr-FR', { dateStyle: 'full', timeStyle: 'short' })),
             echo: args => line(args.join(' ')),
             ping: args => {
@@ -544,7 +551,6 @@
                 else line(`veille: ${args[0]}: veille inconnue (claude, bmw, jaguar)`, 'err');
                 return;
             }
-            if (cmd === './arcade' || cmd === 'arcade.sh') { CMDS.arcade(); return; }
             const fn = CMDS[cmd];
             if (fn) fn(args);
             else line(`${cmdRaw}: commande introuvable. Tape « help ».`, 'err');
