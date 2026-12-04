@@ -155,7 +155,7 @@
 
         /* 2048 Octets */
         .b2048 {
-            aspect-ratio: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(6px, 1.4vmin, 14px);
+            aspect-ratio: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: clamp(6px, 1.4vmin, 14px);
             padding: clamp(6px, 1.4vmin, 14px); border-radius: 20px; background: var(--card-solid);
             border: 1px solid var(--border); touch-action: none; user-select: none;
         }
@@ -170,8 +170,69 @@
         @keyframes pop48 { from { transform: scale(0.4); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
         @keyframes merge48 { 50% { transform: scale(1.12); } }
 
+        /* Bonus et pouvoirs */
+        .gpow {
+            font: 600 0.8rem 'JetBrains Mono', monospace; color: var(--text);
+            padding: 6px 10px; border-radius: 10px; border: 1px dashed var(--border);
+            background: rgba(250, 126, 30, 0.08);
+        }
+        .gpow i { color: #fa7e1e; }
+        .hud-actions { display: flex; align-items: center; gap: 8px; }
+        .snd-btn {
+            width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; cursor: pointer;
+            background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: 1rem;
+            transition: border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
+        }
+        .snd-btn:hover { border-color: var(--accent); box-shadow: var(--glow); }
+        .snd-btn.off { opacity: 0.45; position: relative; }
+        #snd-music.off::after {
+            content: ''; position: absolute; width: 22px; height: 2px; background: currentColor;
+            transform: rotate(-45deg); border-radius: 2px;
+        }
+        .mtools, .qjokers { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        .ptool {
+            display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+            padding: 10px 16px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--card-solid); color: var(--text); font: 600 0.95rem 'JetBrains Mono', monospace;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
+        }
+        .ptool i { color: #fa7e1e; }
+        .ptool b {
+            min-width: 22px; padding: 1px 6px; border-radius: 99px; background: var(--grad); color: #fff; font-size: 0.8rem;
+        }
+        .ptool:not(:disabled):not(.passive):hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
+        .ptool:disabled, .ptool.used { opacity: 0.4; cursor: default; }
+        .ptool.passive { cursor: default; }
+        .ptool.active { border-color: #ff4d6d; box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.25); }
+        .mcell.scanned { background: rgba(79, 157, 255, 0.25); border-color: #4f9dff; }
+        .qopt.gone { opacity: 0.15; }
+        .b2048.trash .t48.full { cursor: pointer; outline: 2px dashed #ff4d6d; outline-offset: -4px; }
+        .b2048.trash .t48.full:hover { transform: scale(0.94); }
+        .rline.gold { box-shadow: 0 0 0 2px #feda75, 0 0 26px rgba(254, 218, 117, 0.35); }
+        .rline.gold .rprompt { color: #feda75; }
+        .toast {
+            position: absolute; left: 50%; top: 18%; z-index: 6; pointer-events: none; white-space: nowrap;
+            padding: 10px 18px; border-radius: 99px; background: var(--grad); color: #fff;
+            font: 700 1rem Poppins, sans-serif; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            animation: toastUp 1.9s ease forwards;
+        }
+        @keyframes toastUp {
+            0% { opacity: 0; transform: translate(-50%, 14px) scale(0.9); }
+            12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            75% { opacity: 1; transform: translate(-50%, -10px); }
+            100% { opacity: 0; transform: translate(-50%, -26px); }
+        }
+        .mgrid, .b2048 {
+            width: min(calc(100vw - 32px), calc(100vh - 230px), 760px);
+            width: min(calc(100vw - 32px), calc(100dvh - 230px), 760px);
+        }
+        .minfo { width: min(calc(100vw - 32px), calc(100dvh - 230px), 760px); }
+
         @media (max-width: 600px) {
             .qchoices { grid-template-columns: 1fr; }
+            .hud-actions { margin-left: auto; }
+            .snd-btn { width: 36px; height: 36px; }
+            .toast { font-size: 0.85rem; white-space: normal; text-align: center; width: max-content; max-width: 86vw; }
             .arc-main { padding-top: 110px; }
             .hud span { width: 100%; order: 3; font-size: 0.8rem; }
         }
@@ -192,7 +253,7 @@
     <div class="arc-hero reveal">
         <span class="arc-tag">salle d’arcade · 10 jeux</span>
         <h1><span class="grad-text">ARCADE</span></h1>
-        <p>Dix jeux écrits à la main et revisités à la sauce informatique : réseaux, binaire, sécurité et système. Choisis, joue, bats ton record.</p>
+        <p>Dix jeux écrits à la main et revisités à la sauce informatique : réseaux, binaire, sécurité et système. Choisis, joue, bats ton record : chaque jeu a sa musique, ses bruitages et ses bonus.</p>
     </div>
 
     <section id="menu" style="padding:0">
@@ -203,7 +264,11 @@
         <div class="hud">
             <strong id="hud-title">Choisis un jeu</strong>
             <span id="hud-info"></span>
-            <button class="btn btn-ghost" id="back-games" type="button" title="Échap pour quitter"><i class="fas fa-xmark"></i> Quitter le jeu</button>
+            <div class="hud-actions">
+                <button class="snd-btn" id="snd-music" type="button" aria-label="Couper la musique"><i class="fas fa-music"></i></button>
+                <button class="snd-btn" id="snd-sfx" type="button" aria-label="Couper les bruitages"><i class="fas fa-volume-high"></i></button>
+                <button class="btn btn-ghost" id="back-games" type="button" title="Échap pour quitter"><i class="fas fa-xmark"></i> Quitter le jeu</button>
+            </div>
         </div>
     <div id="gameslot"></div>
     </section>
@@ -216,6 +281,7 @@
 </div>
 
 <script src="assets/app.js"></script>
+<script src="assets/sound.js"></script>
 <script src="assets/arcade.js"></script>
 </body>
 </html>
